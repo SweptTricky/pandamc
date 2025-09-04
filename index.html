@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PandaMC • Premium Lifesteal Network</title>
+  <meta name="description" content="PandaMC — Premium Lifesteal Minecraft Server. A futuristic, animated website with a live server status checker, in-page store, and ranks."/>
+  <meta name="theme-color" content="#00ff00" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+  <style>
+    :root {
+      --bg-start: #0a140a;
+      --bg-end: #0a1f0a;
+      --accent-1: #00ff00;
+      --accent-2: #80ff80;
+      --accent-3: #1eff7f;
+      --text: #e9fff0;
+      --muted: #a6b5a8;
+      --glass: rgba(0, 255, 0, 0.07);
+      --glass-strong: rgba(0, 255, 0, 0.12);
+      --blur: 14px;
+      --card-radius: 18px;
+      --ring: 0 0 0 1px rgba(0, 255, 0, 0.45), 0 0 28px rgba(0, 255, 0, 0.25), inset 0 0 24px rgba(0, 255, 0, 0.15);
+      --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.45);
+      --shadow-md: 0 12px 24px rgba(0, 0, 0, 0.35);
+      --link: #80ff80;
+      --success: #34d399;
+      --danger: #fb7185;
+      --warning: #f59e0b;
+    }
+
+    .theme-darker {
+      --bg-start: #060d06;
+      --bg-end: #061206;
+    }
+
+    html, body {
+      scroll-behavior: smooth;
+      background-color: var(--bg-start);
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Poppins', ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, 'Apple Color Emoji', 'Segoe UI Emoji';
+      color: var(--text);
+      background-image: url('https://cdn.discordapp.com/attachments/1375380392642740264/1413191612774875249/rerjeahgm919wdsgpqdu.webp?ex=68bb08c0&is=68b9b740&hm=73c941cc1bcc818a88edb1f53316c1d9f96a3aca5b28470d1f4a5bcf1501600a');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      overflow-x: hidden;
+      position: relative;
+    }
+    
+    body::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: -2;
+    }
+
+    #bg-canvas, #shooting-stars-canvas {
+      position: fixed; inset: 0; pointer-events: none;
+    }
+    #bg-canvas { z-index: -1; }
+    #shooting-stars-canvas { z-index: -1; }
+    
+    .grid-lines {
+      position: fixed; inset: 0; z-index: -3;
+      background-image: linear-gradient(rgba(0, 255, 0, 0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 255, 0, 0.07) 1px, transparent 1px);
+      background-size: 60px 60px;
+      animation: pan-grid 45s linear infinite;
+      opacity: 0.5;
+      mask-image: radial-gradient(ellipse 100% 50% at 50% 0%, black 40%, transparent 100%);
+    }
+
+    @keyframes pan-grid { from { background-position: 0 0; } to { background-position: 60px 60px; } }
+
+    .orb {
+      display: none;
+    }
+    
+    .card {
+      background: linear-gradient(180deg, rgba(0, 255, 0, 0.06), rgba(0, 255, 0, 0.03));
+      border: 1px solid rgba(0, 255, 0, 0.1);
+      border-radius: var(--card-radius);
+      backdrop-filter: blur(var(--blur));
+      padding: 22px;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      overflow: hidden;
+      transition: box-shadow 0.3s ease, transform 0.3s ease;
+    }
+    .card:hover {
+      transform: translateY(-5px) scale(1.02);
+      box-shadow: 0 0 0 1px rgba(0, 255, 0, 0.5), 0 16px 50px rgba(0, 255, 0, 0.3), inset 0 0 30px rgba(0, 255, 0, 0.15);
+    }
+    .card::before {
+      content: ""; position: absolute; inset: 0;
+      background: radial-gradient(600px 200px at var(--mx,50%) -20%, rgba(0, 255, 0, 0.12), transparent 40%);
+      opacity: 0; transition: opacity .3s ease; pointer-events: none;
+    }
+    .card:hover::before { opacity: 1; }
+
+    .badge-live {
+      display:inline-flex; align-items:center; gap:.45rem; padding:.35rem .65rem; border-radius:999px;
+      background: rgba(12, 250, 100, .12); color:#7CFFA8; border:1px solid rgba(12, 250, 100, .25);
+    }
+    .badge-off {
+      display:inline-flex; align-items:center; gap:.45rem; padding:.35rem .65rem; border-radius:999px;
+      background: rgba(255, 0, 55, .12); color:#FF9DB0; border:1px solid rgba(255, 0, 55, .3);
+    }
+    
+    @keyframes breathing-glow {
+      0%, 100% { box-shadow: 0 0 0 1px rgba(0, 255, 0, 0.45), 0 0 28px rgba(0, 255, 0, 0.25), inset 0 0 24px rgba(0, 255, 0, 0.15); }
+      50% { box-shadow: 0 0 0 2px rgba(0, 255, 0, 0.6), 0 0 40px rgba(0, 255, 0, 0.4), inset 0 0 30px rgba(0, 255, 0, 0.2); }
+    }
+    
+    @keyframes pulse-live {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(0, 255, 0, 0.7); }
+      50% { box-shadow: 0 0 0 8px rgba(0, 255, 0, 0); }
+    }
+    
+    .logo-container:hover .logo {
+      animation: neon-glow-hover 1.5s ease-in-out infinite alternate;
+      filter: drop-shadow(0 0 15px var(--accent-1));
+    }
+    @keyframes neon-glow-hover {
+        from { filter: drop-shadow(0 0 10px var(--accent-1)) brightness(1); }
+        to { filter: drop-shadow(0 0 25px var(--accent-2)) brightness(1.2); }
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-3));
+      color: var(--dark-background);
+      font-weight: 600;
+      position: relative;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      overflow: hidden;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px) scale(1.01);
+      box-shadow: 0 0 20px var(--accent-2);
+    }
+    .btn-primary::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 150%;
+      height: 150%;
+      background: radial-gradient(circle at center, rgba(255, 255, 255, 0.1), transparent 70%);
+      transform: translate(-50%, -50%) scale(0);
+      transition: transform 0.5s ease-out;
+      border-radius: 50%;
+      z-index: 0;
+    }
+    .btn-primary:hover::before {
+      transform: translate(-50%, -50%) scale(1);
+    }
+    
+    .btn-outline {
+      border: 1px solid var(--accent-1);
+      color: var(--accent-1);
+      transition: background 0.3s, color 0.3s, box-shadow 0.3s;
+    }
+    .btn-outline:hover {
+      background: var(--accent-1);
+      color: var(--dark-background);
+      box-shadow: 0 0 15px var(--accent-1);
+    }
+    
+    .status-indicator-online {
+        animation: pulse-live 2s infinite ease-out;
+    }
+
+  </style>
+</head>
+<body class="text-base">
+  <div class="grid-lines"></div>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <canvas id="shooting-stars-canvas" aria-hidden="true"></canvas>
+
+  <header class="sticky top-0 z-50 border-b border-white/10 bg-black/30" style="backdrop-filter: blur(10px);">
+    <div class="mx-auto max-w-7xl px-4 py-3 flex items-center justify-between">
+      <a href="#home" class="flex items-center gap-3 logo-container">
+        <img src="https://images-ext-1.discordapp.net/external/f6xPSRCtz1BivFP3suFZzYwQlc12u-R_txYgknfjTKo/%3Fsize%3D2048/https/cdn.discordapp.com/icons/1338421990914265149/47fc1c972c364abfd65579c5bda2b64a.webp" alt="PandaMC logo" class="h-10 w-10 rounded-xl" style="box-shadow: var(--ring);" />
+        <span class="font-bold text-lg tracking-wider">PandaMC</span>
+      </a>
+      <nav class="hidden md:flex items-center gap-2 text-sm font-semibold">
+        <a href="#home" class="px-3 py-2 rounded-lg hover:bg-white/10 transition-colors">Home</a>
+        <a href="#features" class="px-3 py-2 rounded-lg hover:bg-white/10 transition-colors">Features</a>
+        <a href="#tutorial" class="px-3 py-2 rounded-lg hover:bg-white/10 transition-colors">Tutorial</a>
+        <a href="#store" class="px-3 py-2 rounded-lg hover:bg-white/10 transition-colors">Store</a>
+        <a href="#discord" class="px-3 py-2 rounded-lg hover:bg-white/10 transition-colors">Discord</a>
+      </nav>
+      <div class="flex items-center gap-2">
+        <button id="themeToggle" class="p-2 rounded-lg hover:bg-white/10 transition-colors" aria-label="Toggle Theme"><i class="ti ti-moon"></i></button>
+        <a href="https://discord.gg/27MW9JSUPA" target="_blank" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-lg text-white font-bold transition-transform hover:scale-105" style="background: linear-gradient(135deg, var(--accent-1), var(--accent-3));">
+          <i class="ti ti-brand-discord"></i> Discord
+        </a>
+        <button id="hamburger" class="md:hidden p-2 rounded-lg hover:bg-white/10 transition-colors"><i class="ti ti-menu-2"></i></button>
+      </div>
+    </div>
+    <div id="mobileMenu" class="hidden md:hidden flex-col gap-2 p-4 border-t border-white/10">
+        <a href="#home" class="block px-3 py-2 rounded-lg hover:bg-white/10 transition-colors">Home</a>
+        <a href="#features" class="block px-3 py-2 rounded-lg hover:bg-white/10 transition-colors">Features</a>
+        <a href="#tutorial" class="block px-3 py-2 rounded-lg hover:bg-white/10 transition-colors">Tutorial</a>
+        <a href="#store" class="block px-3 py-2 rounded-lg hover:bg-white/10 transition-colors">Store</a>
+        <a href="#discord" class="block px-3 py-2 rounded-lg hover:bg-white/10 transition-colors">Discord</a>
+        <a href="https://discord.gg/27MW9JSUPA" target="_blank" class="mt-2 flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-white font-bold transition-transform hover:scale-105" style="background: linear-gradient(135deg, var(--accent-1), var(--accent-3));">
+          <i class="ti ti-brand-discord"></i> Join Discord
+        </a>
+    </div>
+  </header>
+
+  <main id="home" class="relative py-20 md:py-32 text-center overflow-hidden">
+    <div class="container mx-auto px-4 relative">
+      <img class="mx-auto h-28 w-28 rounded-3xl mb-6" 
+           src="https://images-ext-1.discordapp.net/external/f6xPSRCtz1BivFP3suFZzYwQlc12u-R_txYgknfjTKo/%3Fsize%3D2048/https/cdn.discordapp.com/icons/1338421990914265149/47fc1c972c364abfd65579c5bda2b64a.webp" 
+           alt="PandaMC Logo" 
+           style="animation: breathing-glow 5s ease-in-out infinite;"
+           onerror="this.onerror=null; this.src='https://placehold.co/112x112/0a140a/e9fff0?text=PandaMC';"/>
+      <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight" style="text-shadow: 0 6px 30px rgba(0, 255, 0, 0.25);">Welcome to PandaMC</h1>
+      <p class="mt-4 max-w-2xl mx-auto text-lg text-gray-300">A premium Minecraft Lifesteal experience with smooth PvP, custom crates, a balanced economy, and thrilling seasonal events.</p>
+      
+      <div class="mt-8 p-4 card max-w-md mx-auto">
+        <div class="flex items-center justify-between">
+            <code id="serverIP" class="text-lg font-mono text-left break-all">play.pandamc.net</code>
+            <button id="copyIP" class="px-3 py-1.5 rounded-lg text-sm font-semibold flex-shrink-0 ml-2 btn-outline"><i class="ti ti-clipboard mr-1"></i> Copy</button>
+        </div>
+        <div class="my-4 h-px bg-gradient-to-r from-transparent via-green-500/50 to-transparent"></div>
+        <div class="grid grid-cols-2 gap-3 text-sm text-left">
+            <div class="flex items-center gap-2"><span class="opacity-70">Status:</span><span id="statusBadge" class="badge-off"><span class="inline-block size-2 rounded-full bg-red-500"></span> Offline</span></div>
+            <div class="flex items-center gap-2"><span class="opacity-70">Players:</span><strong id="players">—</strong></div>
+            <div class="flex items-center gap-2 col-span-2"><span class="opacity-70">Version:</span><strong id="version">—</strong></div>
+        </div>
+        <button id="refreshStatus" class="mt-4 w-full py-2 rounded-lg text-sm font-semibold hover:bg-white/10 transition-colors border border-white/10"><i class="ti ti-refresh mr-1"></i> Refresh Status</button>
+      </div>
+    </div>
+  </main>
+
+  <div class="space-y-20 md:space-y-28 py-20 md:py-28">
+    <section id="features" class="container mx-auto px-4">
+        <h2 class="text-3xl md:text-4xl font-bold text-center">Features</h2>
+        <p class="text-center mt-2 max-w-xl mx-auto text-gray-400">A polished network experience with competitive PvP and friendly progression.</p>
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mt-12">
+            <div class="card"><div class="text-2xl mb-3"><i class="ti ti-shield-heart text-green-400"></i></div><h3 class="font-bold text-lg">Lifesteal</h3><p class="text-gray-400 text-sm mt-1">High-stakes gameplay with heart-steal mechanics and anti-combat-log protection.</p></div>
+            <div class="card"><div class="text-2xl mb-3"><i class="ti ti-box text-green-400"></i></div><h3 class="font-bold text-lg">Custom Crates</h3><p class="text-gray-400 text-sm mt-1">Spin-to-win animations, fair odds, and unique cosmetics you can actually show off.</p></div>
+            <div class="card"><div class="text-2xl mb-3"><i class="ti ti-rocket text-green-400"></i></div><h3 class="font-bold text-lg">Optimized Performance</h3><p class="text-gray-400 text-sm mt-1">Low-latency combat, tuned ticks, and anti-cheat that stays out of your way.</p></div>
+            <div class="card"><div class="text-2xl mb-3"><i class="ti ti-scale text-green-400"></i></div><h3 class="font-bold text-lg">Balanced Economy</h3><p class="text-gray-400 text-sm mt-1">Smart pricing, fair grinds, and useful sinks to keep markets stable.</p></div>
+            <div class="card"><div class="text-2xl mb-3"><i class="ti ti-swords text-green-400"></i></div><h3 class="font-bold text-lg">Competitive PvP</h3><p class="text-gray-400 text-sm mt-1">Fluid hit detection, action-bar stats, and arenas that reward skill.</p></div>
+            <div class="card"><div class="text-2xl mb-3"><i class="ti ti-calendar-event text-green-400"></i></div><h3 class="font-bold text-lg">Weekly Events</h3><p class="text-gray-400 text-sm mt-1">Tournaments, drops, and bonus weekends to keep things fresh.</p></div>
+        </div>
+    </section>
+    
+    <section id="tutorial" class="container mx-auto px-4">
+        <h2 class="text-3xl md:text-4xl font-bold text-center">How Lifesteal Works</h2>
+        <p class="text-center mt-2 max-w-xl mx-auto text-gray-400">A simple guide to the core mechanics of our Lifesteal server.</p>
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mt-12">
+            <div class="card flex flex-col items-center text-center">
+                <span class="text-4xl text-green-400 mb-4 font-bold">1</span>
+                <i class="ti ti-sword text-6xl text-green-400 mb-4" style="filter: drop-shadow(0 0 8px var(--accent-1));"></i>
+                <h3 class="font-bold text-lg">Kill players to gain hearts</h3>
+                <p class="text-gray-400 text-sm mt-1">Defeat your enemies and claim their hearts to increase your maximum health.</p>
+            </div>
+            <div class="card flex flex-col items-center text-center">
+                <span class="text-4xl text-green-400 mb-4 font-bold">2</span>
+                <i class="ti ti-heart-broken text-6xl text-green-400 mb-4" style="filter: drop-shadow(0 0 8px var(--accent-1));"></i>
+                <h3 class="font-bold text-lg">If you die, you lose hearts</h3>
+                <p class="text-gray-400 text-sm mt-1">Death comes at a cost, making every fight a high-stakes challenge.</p>
+            </div>
+            <div class="card flex flex-col items-center text-center">
+                <span class="text-4xl text-green-400 mb-4 font-bold">3</span>
+                <i class="ti ti-ban text-6xl text-green-400 mb-4" style="filter: drop-shadow(0 0 8px var(--accent-1));"></i>
+                <h3 class="font-bold text-lg">Lose all hearts = temporary ban</h3>
+                <p class="text-gray-400 text-sm mt-1">Reach zero hearts and you'll be temporarily banned, so play wisely.</p>
+            </div>
+            <div class="card flex flex-col items-center text-center">
+                <span class="text-4xl text-green-400 mb-4 font-bold">4</span>
+                <i class="ti ti-coins text-6xl text-green-400 mb-4" style="filter: drop-shadow(0 0 8px var(--accent-1));"></i>
+                <h3 class="font-bold text-lg">Buy Hearts, Ranks, and Keys</h3>
+                <p class="text-gray-400 text-sm mt-1">Support the server and get stronger with store-bought items.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="store" class="container mx-auto px-4">
+        <h2 class="text-3xl md:text-4xl font-bold text-center">Store</h2>
+        <p class="text-center mt-2 max-w-xl mx-auto text-gray-400">Browse our ranks, crate keys, and bundles to enhance your gameplay.</p>
+        <div class="flex justify-center gap-2 mt-8" role="tablist">
+            <button class="tab active px-4 py-2 rounded-lg font-semibold btn-primary" data-cat="ranks">Ranks</button>
+            <button class="tab px-4 py-2 rounded-lg font-semibold" data-cat="keys" style="background: var(--glass);">Crate Keys</button>
+            <button class="tab px-4 py-2 rounded-lg font-semibold" data-cat="bundles" style="background: var(--glass);">Bundles</button>
+        </div>
+        <div id="products" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mt-8"></div>
+    </section>
+
+    <section id="discord" class="container mx-auto px-4">
+        <div class="card md:flex items-center justify-between gap-8 text-center md:text-left">
+            <div>
+                <h2 class="text-2xl md:text-3xl font-bold">Join Our Discord</h2>
+                <p class="mt-2 text-gray-400">News, giveaways, and support — be part of the PandaMC community.</p>
+            </div>
+            <a href="https://discord.gg/27MW9JSUPA" target="_blank" class="mt-6 md:mt-0 flex-shrink-0 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-white font-bold btn-primary">
+              <i class="ti ti-brand-discord"></i> Join Discord
+            </a>
+        </div>
+    </section>
+  </div>
+
+  <footer class="border-t border-white/10 py-8">
+    <div class="container mx-auto px-4 text-center text-sm text-gray-400">
+      <p>© <span id="year"></span> PandaMC • All rights reserved.</p>
+      <div class="mt-2 flex justify-center gap-4">
+        <a href="#terms" class="hover:text-white">Terms</a>
+        <a href="#privacy" class="hover:text-white">Privacy</a>
+        <a href="mailto:support@pandamc.xyz" class="hover:text-white">Support</a>
+      </div>
+    </div>
+  </footer>
+  
+  <div class="fixed right-5 bottom-5 z-40">
+    <button id="openCart" class="relative w-14 h-14 rounded-full text-white grid place-items-center shadow-lg transition-transform hover:scale-110 btn-primary" aria-label="Open cart">
+      <i class="ti ti-shopping-cart text-2xl"></i>
+      <span id="cartCount" class="absolute -top-1 -right-1 bg-yellow-500 text-black text-xs font-bold w-6 h-6 rounded-full grid place-items-center">0</span>
+    </button>
+  </div>
+
+  <div id="cartModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="w-full max-w-2xl rounded-2xl p-6" style="background: var(--bg-end); border: 1px solid rgba(255,255,255,0.12);">
+      <header class="flex items-center justify-between pb-4 border-b border-white/10">
+        <h3 class="font-bold text-xl">Your Cart</h3>
+        <button id="closeCart" class="p-2 rounded-lg hover:bg-white/10" aria-label="Close cart"><i class="ti ti-x"></i></button>
+      </header>
+      <div id="cartItems" class="my-4 max-h-64 overflow-y-auto space-y-3 pr-2"></div>
+      <div class="pt-4 border-t border-white/10">
+        <div class="flex gap-2">
+            <input id="coupon" placeholder="Coupon (e.g., PANDA10)" class="flex-grow bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm">
+            <button id="applyCoupon" class="px-4 py-2 rounded-lg font-semibold btn-primary text-sm">Apply</but
